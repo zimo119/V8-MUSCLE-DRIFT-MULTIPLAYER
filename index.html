@@ -148,6 +148,29 @@
         .stat-row { margin-bottom: 5px; }
         .stat-val { font-size: 20px; font-style: italic; color: #fff; text-shadow: 0 0 10px rgba(255,255,255,0.5); display: inline-block; min-width: 90px;}
         .score-val { color: #ffaa00; text-shadow: 0 0 10px #ffaa00; font-size: 24px;}
+
+        /* === Compact position badge (e.g. 1/4) === */
+        #mp-position-badge {
+            font-size: 32px; font-style: italic; font-weight: 900; color: #ffaa00;
+            text-shadow: 0 0 15px #ffaa00; margin-bottom: 8px; display: none;
+        }
+        #mp-position-badge .pos-num { color: #fff; }
+        #mp-position-badge .pos-total { color: #888; font-size: 22px; }
+
+        /* === Animated leaderboard === */
+        #mp-leaderboard {
+            margin: 8px 0; padding: 8px 0; border-top: 1px solid rgba(255,51,0,0.3); border-bottom: 1px solid rgba(255,51,0,0.3);
+            display: none; text-align: left; min-width: 200px;
+        }
+        .lb-row {
+            display: flex; align-items: center; padding: 3px 6px; margin-bottom: 2px; border-radius: 3px;
+            transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1), background 0.3s;
+            font-size: 13px;
+        }
+        .lb-row.me { background: rgba(0,255,204,0.12); border-left: 2px solid #00ffcc; }
+        .lb-row .lb-rank { font-size: 16px; font-weight: 900; font-style: italic; color: #ffaa00; min-width: 20px; }
+        .lb-row .lb-name { flex: 1; margin-left: 8px; color: #ddd; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .lb-row .lb-info { font-size: 10px; color: #777; margin-left: 6px; }
         
         /* Fixed Overlap positioning by shifting top and giving matching style to controls-info */
         .esc-hint { 
@@ -251,21 +274,6 @@
         @keyframes countdownPulse { 0% { transform: skewX(-12deg) scale(0.5); opacity: 0; } 50% { transform: skewX(-12deg) scale(1.2); opacity: 1; } 100% { transform: skewX(-12deg) scale(1); } }
         #countdown-subtitle { font-size: 28px; color: #fff; margin-top: 20px; font-style: italic; letter-spacing: 4px; text-transform: uppercase; }
 
-        /* === Race Rankings HUD === */
-        #race-rankings {
-            position: absolute; top: 10px; right: 10px; background: rgba(15, 15, 25, 0.85);
-            padding: 12px 16px; border-radius: 4px; border-left: 3px solid #ff3300;
-            color: #ccc; font-size: 13px; font-family: 'Segoe UI', sans-serif; font-weight: 600;
-            text-align: left; user-select: none; pointer-events: none; z-index: 100; display: none; min-width: 200px;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.6), inset 0 0 20px rgba(255,51,0,0.05);
-        }
-        #race-rankings h3 { color: #ff3300; font-size: 14px; margin: 0 0 8px 0; font-style: italic; letter-spacing: 3px; text-transform: uppercase; border-bottom: 1px solid rgba(255,51,0,0.3); padding-bottom: 6px; }
-        .ranking-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; padding: 3px 6px; border-radius: 2px; }
-        .ranking-row.me { background: rgba(0,255,204,0.1); border-left: 2px solid #00ffcc; }
-        .ranking-row .rank-num { font-size: 16px; font-weight: 900; font-style: italic; color: #ffaa00; min-width: 22px; }
-        .ranking-row .rank-name { flex: 1; margin-left: 8px; color: #eee; font-size: 12px; }
-        .ranking-row .rank-info { font-size: 11px; color: #777; text-align: right; }
-
         /* === Name Tags for Other Players === */
         .name-tag {
             position: absolute; color: #fff; font-size: 14px; font-weight: bold; font-style: italic;
@@ -319,13 +327,12 @@
         .gear-btn.active { background: radial-gradient(circle at 30% 30%, rgba(0,255,204,0.4), rgba(0,180,140,0.6)); border-color: rgba(0,255,204,0.6); color: #00ffcc; box-shadow: 0 0 12px rgba(0,255,204,0.3); }
 
         /* Mobile-specific HUD adjustments */
-        body.mobile-mode .game-hud-element:not(#mobile-controls):not(#race-rankings) { transform: scale(0.85) !important; transform-origin: top left; }
+        body.mobile-mode .game-hud-element:not(#mobile-controls) { transform: scale(0.85) !important; transform-origin: top left; }
         body.mobile-mode #dashboard-container { transform-origin: bottom center !important; transform: scale(0.75) !important; bottom: 160px !important; }
         body.mobile-mode #drift-hud { top: 5px !important; left: 5px !important; transform: scale(0.85) !important; transform-origin: top left; }
         body.mobile-mode #controls-info { display: none !important; }
         body.mobile-mode #esc-hint { display: none !important; }
-        body.mobile-mode #race-rankings { top: 5px !important; right: 5px !important; min-width: 160px !important; padding: 8px 10px !important; transform: scale(0.85) !important; transform-origin: top right; }
-        body.mobile-mode #race-rankings h3 { font-size: 11px !important; letter-spacing: 2px !important; }
+        body.mobile-mode #race-stats { top: 5px !important; right: 5px !important; padding: 8px 12px !important; transform: scale(0.8) !important; transform-origin: top right; }
         body.mobile-mode .ranking-row { padding: 1px 4px !important; margin-bottom: 2px !important; }
         body.mobile-mode .ranking-row .rank-name { font-size: 10px !important; }
         body.mobile-mode .ranking-row .rank-num { font-size: 13px !important; }
@@ -482,12 +489,6 @@
         <div id="countdown-subtitle">Get Ready...</div>
     </div>
 
-    <!-- RACE RANKINGS HUD -->
-    <div id="race-rankings" class="game-hud-element">
-        <h3>RANKINGS</h3>
-        <div id="rankings-list"></div>
-    </div>
-
     <!-- MOBILE TOUCH CONTROLS -->
     <div id="mobile-controls">
         <!-- Steering (left) -->
@@ -526,11 +527,15 @@
     <div class="esc-hint game-hud-element">Press <span class="highlight">ESC</span> to Pause</div>
 
     <div id="race-stats" class="game-hud-element">
+        <!-- Multiplayer: compact position badge (e.g. 1/4) -->
+        <div id="mp-position-badge"><span class="pos-num">1</span><span class="pos-total">/4</span></div>
+        <!-- Multiplayer: animated leaderboard -->
+        <div id="mp-leaderboard"></div>
         <div class="stat-row">LAP: <span class="stat-val" id="lap-display">1</span></div>
         <div class="stat-row">TIME: <span class="stat-val" id="time-display">00:00.00</span></div>
-        <div class="stat-row">BEST TIME: <span class="stat-val" id="best-time-display">--:--.--</span></div>
-        <div class="stat-row" style="margin-top: 10px; color: #ffaa00;">DRIFT SCORE: <span class="stat-val score-val" id="current-score-display">0</span></div>
-        <div class="stat-row" style="color: #00ffcc;">BEST DRIFT: <span class="stat-val score-val" style="color: #00ffcc;" id="best-score-display">0</span></div>
+        <div class="stat-row" id="best-time-row">BEST TIME: <span class="stat-val" id="best-time-display">--:--.--</span></div>
+        <div class="stat-row" style="margin-top: 10px; color: #ffaa00;" id="drift-score-row">DRIFT SCORE: <span class="stat-val score-val" id="current-score-display">0</span></div>
+        <div class="stat-row" style="color: #00ffcc;" id="best-drift-row">BEST DRIFT: <span class="stat-val score-val" style="color: #00ffcc;" id="best-score-display">0</span></div>
     </div>
 
     <div id="drift-score-container" class="game-hud-element">
@@ -994,16 +999,35 @@
         function toggleHUD(show) {
             const elements = document.querySelectorAll('.game-hud-element');
             elements.forEach(el => {
-                if (el.id === 'race-rankings' && !isMultiplayer) {
-                    el.style.display = 'none';
-                    return;
-                }
                 if(show) {
                     el.style.display = (el.id === 'dashboard-container') ? 'flex' : 'block';
                 } else {
                     el.style.display = 'none';
                 }
             });
+
+            // Show/hide multiplayer-specific elements
+            const mpBadge = document.getElementById('mp-position-badge');
+            const mpBoard = document.getElementById('mp-leaderboard');
+            const bestTimeRow = document.getElementById('best-time-row');
+            const driftScoreRow = document.getElementById('drift-score-row');
+            const bestDriftRow = document.getElementById('best-drift-row');
+
+            if (show && isMultiplayer) {
+                // Multiplayer: show position badge + leaderboard, hide best time / drift
+                if (mpBadge) mpBadge.style.display = 'block';
+                if (mpBoard) mpBoard.style.display = 'block';
+                if (bestTimeRow) bestTimeRow.style.display = 'none';
+                if (driftScoreRow) driftScoreRow.style.display = 'none';
+                if (bestDriftRow) bestDriftRow.style.display = 'none';
+            } else if (show) {
+                // Single player: hide MP elements, show all stats
+                if (mpBadge) mpBadge.style.display = 'none';
+                if (mpBoard) mpBoard.style.display = 'none';
+                if (bestTimeRow) bestTimeRow.style.display = 'block';
+                if (driftScoreRow) driftScoreRow.style.display = 'block';
+                if (bestDriftRow) bestDriftRow.style.display = 'block';
+            }
         }
 
         function teleportToGarage() {
@@ -1079,7 +1103,6 @@
 
                 inGarage = false;
                 isMultiplayer = false;
-                document.getElementById('race-rankings').style.display = 'none';
                 resetGameSession();
                 toggleHUD(true);
                 
@@ -1278,6 +1301,8 @@
             world.addContactMaterial(new CANNON.ContactMaterial(globalGroundMat, globalWheelMat, { friction: 0.4, restitution: 0 }));
             world.addContactMaterial(new CANNON.ContactMaterial(wallMat, globalWheelMat, { friction: 0.0, restitution: 0.0 }));
             world.addContactMaterial(new CANNON.ContactMaterial(wallMat, chassisMat, { friction: 0.0, restitution: 0.0 }));
+            // Car-to-car collision: bouncy + frictional so cars push each other instead of clipping
+            world.addContactMaterial(new CANNON.ContactMaterial(chassisMat, chassisMat, { friction: 0.3, restitution: 0.3 }));
 
             createTrack(currentTrackIndex, globalGroundMat);
             
@@ -2357,8 +2382,31 @@
             spotlights[1].target.position.copy(lightTarget2);
 
             world.step(1/60);
-            updateSmoke(); 
-            updateSparks(); 
+            updateSmoke();
+            updateSparks();
+
+            // === Anti-stuck: if car sinks below ground, push it back up ===
+            if (chassisBody && isPlaying && !isPaused) {
+                // If the car body center goes below ground level, lift it
+                if (chassisBody.position.y < 0.3) {
+                    chassisBody.position.y = 0.5;
+                    chassisBody.velocity.y = Math.max(0, chassisBody.velocity.y);
+                }
+                // If the car is upside down or tilted too far, gradually right it
+                let upVec = new CANNON.Vec3(0, 1, 0);
+                let localUp = new CANNON.Vec3();
+                chassisBody.quaternion.vmult(upVec, localUp);
+                if (localUp.y < 0.2 && chassisBody.velocity.length() < 10) {
+                    // Car is nearly upside down — apply corrective torque to flip back
+                    chassisBody.angularVelocity.x *= 0.9;
+                    chassisBody.angularVelocity.z *= 0.9;
+                    // Gentle nudge to help it roll back
+                    if (localUp.x < 0) chassisBody.angularVelocity.z += 0.3;
+                    else chassisBody.angularVelocity.z -= 0.3;
+                    if (localUp.z < 0) chassisBody.angularVelocity.x += 0.3;
+                    else chassisBody.angularVelocity.x -= 0.3;
+                }
+            }
 
             carVisuals.position.copy(chassisBody.position);
             carVisuals.quaternion.copy(chassisBody.quaternion);
@@ -2607,11 +2655,29 @@
                     if (!mpPlayers.has(p.id)) {
                         mpAddOtherPlayer(p.id, { carIndex: p.carIndex, name: p.name });
                     } else {
-                        // Update name if changed
                         const existing = mpPlayers.get(p.id);
+                        // Update name if changed
                         if (existing.name !== p.name) {
                             existing.name = p.name;
                             if (existing.nameTagDiv) existing.nameTagDiv.innerText = p.name;
+                        }
+                        // *** Rebuild car visual if carIndex changed ***
+                        if (existing.carIndex !== p.carIndex) {
+                            console.log('[MP] Player ' + p.name + ' changed car from ' + existing.carIndex + ' to ' + p.carIndex);
+                            // Remove old visual
+                            scene.remove(existing.mesh);
+                            if (existing.physicsBody && typeof world !== 'undefined') {
+                                world.removeBody(existing.physicsBody);
+                            }
+                            // Create new visual
+                            const carObj = mpCreateRemoteCarVisual(p.carIndex);
+                            existing.mesh = carObj.mesh;
+                            existing.bodyGroup = carObj.bodyGroup;
+                            existing.wheelMeshes = carObj.wheelMeshes;
+                            existing.flames = carObj.flames;
+                            existing.brakeMats = carObj.brakeMats;
+                            existing.physicsBody = carObj.physicsBody;
+                            existing.carIndex = p.carIndex;
                         }
                     }
                 }
@@ -2737,8 +2803,7 @@
             isPaused = false;
             inGarage = false;
 
-            // Show rankings
-            document.getElementById('race-rankings').style.display = 'block';
+            // Leaderboard is shown via toggleHUD(true) which handles isMultiplayer
 
             // Stop menu music
             stopMenuMusic();
@@ -2865,6 +2930,7 @@
             scene.add(group);
 
             // === Create CANNON physics body for collision ===
+            // Use the SAME shape as the local car from carConfigs to prevent clipping
             let physicsBody = null;
             if (typeof world !== 'undefined') {
                 physicsBody = new CANNON.Body({
@@ -2872,7 +2938,8 @@
                     type: CANNON.Body.KINEMATIC,
                     material: chassisMat
                 });
-                physicsBody.addShape(new CANNON.Box(new CANNON.Vec3(1.0, 0.5, 2.7)));
+                // Use the correct shape from car config (matches local car exactly)
+                physicsBody.addShape(new CANNON.Box(config.shape), config.offset);
                 physicsBody.collisionFilterGroup = 1;
                 physicsBody.collisionFilterMask = 1;
                 world.addBody(physicsBody);
@@ -3005,7 +3072,7 @@
                 }
             });
             mpPlayers.clear();
-            document.getElementById('race-rankings').style.display = 'none';
+            mpPrevRankings = null;
         }
 
         function mpUpdateOtherPlayers() {
@@ -3015,6 +3082,8 @@
                 player.prevPos.copy(player.mesh.position);
 
                 // Interpolate position and rotation for smooth movement
+                // The received quaternion ALREADY includes natural body lean from physics,
+                // so we just copy it directly like the local car does — NO artificial tilt.
                 player.mesh.position.lerp(player.targetPos, 0.3);
                 player.mesh.quaternion.slerp(player.targetQuat, 0.3);
 
@@ -3029,31 +3098,18 @@
                 }
 
                 // === Wheel steering and spinning ===
+                // Match local car behavior: front wheels steer, all wheels spin
                 if (player.wheelMeshes && player.wheelMeshes.length >= 4) {
                     const steer = player.currentSteer || 0;
-                    // Front wheels steer
+                    // Front wheels steer (index 0,1)
                     player.wheelMeshes[0].rotation.y = steer;
                     player.wheelMeshes[1].rotation.y = steer;
-                    // All wheels spin based on speed
-                    player.wheelSpinAngle += speed * 0.08;
+                    // All wheels spin based on speed (rotation around X axis)
+                    player.wheelSpinAngle += speed * 0.04;
                     for (let i = 0; i < 4; i++) {
                         player.wheelMeshes[i].rotation.x = player.wheelSpinAngle;
                     }
                 }
-
-                // === Body roll (lean into turns) ===
-                const targetRoll = -(player.currentSteer || 0) * Math.min(speed * 0.15, 1.5);
-                player.bodyRoll += (targetRoll - player.bodyRoll) * 0.15;
-
-                // === Body pitch (lean back on acceleration, forward on braking) ===
-                let targetPitch = 0;
-                if (player.isAccelerating) targetPitch = -0.04;
-                if (player.isBraking) targetPitch = 0.06;
-                player.bodyPitch += (targetPitch - player.bodyPitch) * 0.12;
-
-                // Apply tilt to body group
-                player.bodyGroup.rotation.z = player.bodyRoll;
-                player.bodyGroup.rotation.x = player.bodyPitch;
 
                 // === Brake lights ===
                 if (player.brakeMats) {
@@ -3118,36 +3174,100 @@
             });
         }
 
+        // Track previous rankings for animation
+        let mpPrevRankings = null;
+
         function mpUpdateRankingsDisplay(rankings) {
-            const list = document.getElementById('rankings-list');
-            list.innerHTML = '';
+            // Update compact position badge (e.g. 1/4)
+            const myEntry = mpSocket ? rankings.find(r => r.id === mpSocket.id) : null;
+            const badge = document.getElementById('mp-position-badge');
+            if (badge && myEntry) {
+                badge.innerHTML = '<span class="pos-num">' + myEntry.rank + '</span><span class="pos-total">/' + rankings.length + '</span>';
+            }
 
-            rankings.forEach(r => {
-                const row = document.createElement('div');
-                row.className = 'ranking-row';
-                if (mpSocket && r.id === mpSocket.id) row.classList.add('me');
+            // Update animated leaderboard
+            const board = document.getElementById('mp-leaderboard');
+            if (!board) return;
 
-                const num = document.createElement('span');
-                num.className = 'rank-num';
-                num.innerText = r.rank;
+            // Build a map of previous ranks for animation
+            const prevMap = {};
+            if (mpPrevRankings) {
+                mpPrevRankings.forEach(r => { prevMap[r.id] = r.rank; });
+            }
 
-                const name = document.createElement('span');
-                name.className = 'rank-name';
-                name.innerText = r.name;
-
-                const info = document.createElement('span');
-                info.className = 'rank-info';
-                if (r.bestTime < 999999) {
-                    info.innerText = 'Lap ' + r.lapCount + ' | ' + formatTime(r.bestTime);
-                } else {
-                    info.innerText = 'Lap ' + r.lapCount;
+            // Check if we need to rebuild (player count changed or first time)
+            let needsRebuild = !mpPrevRankings || mpPrevRankings.length !== rankings.length;
+            if (!needsRebuild) {
+                for (let r of rankings) {
+                    if (!document.getElementById('lb-row-' + r.id)) { needsRebuild = true; break; }
                 }
+            }
 
-                row.appendChild(num);
-                row.appendChild(name);
-                row.appendChild(info);
-                list.appendChild(row);
-            });
+            if (needsRebuild) {
+                board.innerHTML = '';
+                rankings.forEach(r => {
+                    const row = document.createElement('div');
+                    row.className = 'lb-row';
+                    row.id = 'lb-row-' + r.id;
+                    if (mpSocket && r.id === mpSocket.id) row.classList.add('me');
+
+                    const rank = document.createElement('span');
+                    rank.className = 'lb-rank';
+                    rank.innerText = r.rank;
+
+                    const name = document.createElement('span');
+                    name.className = 'lb-name';
+                    name.innerText = r.name;
+
+                    const info = document.createElement('span');
+                    info.className = 'lb-info';
+                    info.innerText = r.bestTime < 999999 ? formatTime(r.bestTime) : 'L' + r.lapCount;
+
+                    row.appendChild(rank);
+                    row.appendChild(name);
+                    row.appendChild(info);
+                    board.appendChild(row);
+                });
+            } else {
+                // Update existing rows with smooth animation
+                rankings.forEach(r => {
+                    const row = document.getElementById('lb-row-' + r.id);
+                    if (!row) return;
+
+                    const oldRank = prevMap[r.id];
+                    const newRank = r.rank;
+
+                    // Update rank number
+                    const rankEl = row.querySelector('.lb-rank');
+                    if (rankEl) rankEl.innerText = newRank;
+
+                    // Update info
+                    const infoEl = row.querySelector('.lb-info');
+                    if (infoEl) infoEl.innerText = r.bestTime < 999999 ? formatTime(r.bestTime) : 'L' + r.lapCount;
+
+                    // Animate position change: move the row up/down using order
+                    if (oldRank !== undefined && oldRank !== newRank) {
+                        row.style.transform = 'scale(1.08)';
+                        row.style.background = oldRank > newRank ? 'rgba(0,255,100,0.2)' : 'rgba(255,80,80,0.2)';
+                        setTimeout(() => {
+                            row.style.transform = '';
+                            if (mpSocket && r.id === mpSocket.id) {
+                                row.style.background = '';
+                            } else {
+                                row.style.background = '';
+                            }
+                        }, 600);
+                    }
+                });
+
+                // Reorder DOM elements to match new ranking
+                rankings.forEach(r => {
+                    const row = document.getElementById('lb-row-' + r.id);
+                    if (row) board.appendChild(row); // appendChild moves existing element to end
+                });
+            }
+
+            mpPrevRankings = rankings.slice();
         }
 
         // Override the quit button to also leave multiplayer room
@@ -3160,7 +3280,7 @@
                     mpSocket.disconnect();
                     mpSocket = null;
                 }
-                document.getElementById('race-rankings').style.display = 'none';
+                mpPrevRankings = null;
             }
         });
 
