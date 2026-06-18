@@ -1,0 +1,17 @@
+{
+  "name": "v8-muscle-drift-multiplayer",
+  "version": "1.0.0",
+  "description": "V8 Muscle Drift - Multiplayer Racing Server",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "socket.io": "^4.5.4"
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  }
+}
