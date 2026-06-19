@@ -1839,6 +1839,19 @@
 
             scene.add(carVisuals);
 
+            // Headlights (must be added to scene, not car group, for proper targeting)
+            const createSpotLight = (x, z) => {
+                const spot = new THREE.SpotLight(0xffffee, 3, 100, Math.PI/4, 0.5, 1);
+                spot.position.set(x, 0.6 + (-0.5), z);
+                spot.target.position.set(x, 0, 10);
+                scene.add(spot);
+                scene.add(spot.target);
+                return spot;
+            };
+            let zLight = currentCarIndex === 1 ? 3.0 : (currentCarIndex === 2 ? 3.3 : 2.8);
+            spotlights.push(createSpotLight(0.75, zLight));
+            spotlights.push(createSpotLight(-0.75, zLight));
+
             // Wheels (local car uses RaycastVehicle for physics-based positioning)
             const chromeMat = new THREE.MeshStandardMaterial({ color: 0xeeeeee, metalness: 0.9, roughness: 0.1 });
             const tireGeo = new THREE.CylinderGeometry(config.wRadius, config.wRadius, 0.45, 24); tireGeo.rotateZ(Math.PI / 2);
@@ -2348,29 +2361,6 @@
             world.step(1/60);
             updateSmoke();
             updateSparks();
-
-            // === Anti-stuck: if car sinks below ground, push it back up ===
-            if (chassisBody && isPlaying && !isPaused) {
-                // If the car body center goes below ground level, lift it
-                if (chassisBody.position.y < 0.3) {
-                    chassisBody.position.y = 0.5;
-                    chassisBody.velocity.y = Math.max(0, chassisBody.velocity.y);
-                }
-                // If the car is upside down or tilted too far, gradually right it
-                let upVec = new CANNON.Vec3(0, 1, 0);
-                let localUp = new CANNON.Vec3();
-                chassisBody.quaternion.vmult(upVec, localUp);
-                if (localUp.y < 0.2 && chassisBody.velocity.length() < 10) {
-                    // Car is nearly upside down — apply corrective torque to flip back
-                    chassisBody.angularVelocity.x *= 0.9;
-                    chassisBody.angularVelocity.z *= 0.9;
-                    // Gentle nudge to help it roll back
-                    if (localUp.x < 0) chassisBody.angularVelocity.z += 0.3;
-                    else chassisBody.angularVelocity.z -= 0.3;
-                    if (localUp.z < 0) chassisBody.angularVelocity.x += 0.3;
-                    else chassisBody.angularVelocity.x -= 0.3;
-                }
-            }
 
             carVisuals.position.copy(chassisBody.position);
             carVisuals.quaternion.copy(chassisBody.quaternion);
