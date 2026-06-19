@@ -1628,6 +1628,139 @@
             if(inGarage) teleportToGarage();
         }
 
+        // =====================================================
+        // === SHARED CAR VISUAL BUILDER ===
+        // Used by BOTH local car (createCar) and remote car (mpCreateRemoteCarVisual)
+        // Guarantees identical appearance in all views
+        // =====================================================
+        function buildCarVisualGroup(carIndex) {
+            const config = carConfigs[carIndex];
+            const group = new THREE.Group();
+
+            const paintMat = new THREE.MeshStandardMaterial({ color: config.color, metalness: 0.7, roughness: 0.2 });
+            const blackMat = new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.9 });
+            const chromeMat = new THREE.MeshStandardMaterial({ color: 0xeeeeee, metalness: 0.9, roughness: 0.1 });
+            const glassMat = new THREE.MeshStandardMaterial({ color: 0x050505, metalness: 0.9, roughness: 0.1, transparent: true, opacity: 0.85 });
+            const hlMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+
+            const brakeMatL = new THREE.MeshStandardMaterial({ color: 0xff0000, emissive: 0x770000 });
+            const brakeMatR = new THREE.MeshStandardMaterial({ color: 0xff0000, emissive: 0x770000 });
+            const revMatL = new THREE.MeshStandardMaterial({ color: 0xdddddd, emissive: 0x000000 });
+            const revMatR = new THREE.MeshStandardMaterial({ color: 0xdddddd, emissive: 0x000000 });
+
+            const visualOffsetY = -0.5;
+
+            if (carIndex === 0) {
+                const baseMesh = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.5, 5.4), paintMat);
+                baseMesh.position.set(0, 0.6 + visualOffsetY, 0); baseMesh.castShadow = true; group.add(baseMesh);
+                const cabinMesh = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.4, 2.2), glassMat);
+                cabinMesh.position.set(0, 1.05 + visualOffsetY, -0.5); cabinMesh.castShadow = true; group.add(cabinMesh);
+                const fGeo = new THREE.BoxGeometry(0.45, 0.5, 1.2);
+                [[1.0,1.6],[-1.0,1.6],[1.0,-1.6],[-1.0,-1.6]].forEach(pos => {
+                    const f = new THREE.Mesh(fGeo, paintMat); f.position.set(pos[0], 0.55+visualOffsetY, pos[1]); group.add(f);
+                });
+                const skirt = new THREE.BoxGeometry(0.15, 0.2, 2.0);
+                const s_l = new THREE.Mesh(skirt, blackMat); s_l.position.set(1.0, 0.45+visualOffsetY, 0); group.add(s_l);
+                const s_r = new THREE.Mesh(skirt, blackMat); s_r.position.set(-1.0, 0.45+visualOffsetY, 0); group.add(s_r);
+                const splitter = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.05, 0.4), blackMat);
+                splitter.position.set(0, 0.35 + visualOffsetY, 2.7); group.add(splitter);
+                const grilleMesh = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.3, 0.1), blackMat);
+                grilleMesh.position.set(0, 0.6 + visualOffsetY, 2.71); group.add(grilleMesh);
+                const ducktail = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.15, 0.3), blackMat);
+                ducktail.position.set(0, 0.9 + visualOffsetY, -2.6); ducktail.rotation.x = Math.PI / 8; group.add(ducktail);
+                const blowerMesh = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.3, 0.8), chromeMat);
+                blowerMesh.position.set(0, 0.95 + visualOffsetY, 1.4); blowerMesh.castShadow = true; group.add(blowerMesh);
+                const hlLeft = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.15, 0.15), hlMat);
+                hlLeft.position.set(0.75, 0.6 + visualOffsetY, 2.72); group.add(hlLeft);
+                const hlRight = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.15, 0.15), hlMat);
+                hlRight.position.set(-0.75, 0.6 + visualOffsetY, 2.72); group.add(hlRight);
+                const tlBL = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.15, 0.1), brakeMatL); tlBL.position.set(0.65, 0.6 + visualOffsetY, -2.71); group.add(tlBL);
+                const tlBR = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.15, 0.1), brakeMatR); tlBR.position.set(-0.65, 0.6 + visualOffsetY, -2.71); group.add(tlBR);
+                const tlRL = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.15, 0.1), revMatL); tlRL.position.set(0.25, 0.6 + visualOffsetY, -2.71); group.add(tlRL);
+                const tlRR = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.15, 0.1), revMatR); tlRR.position.set(-0.25, 0.6 + visualOffsetY, -2.71); group.add(tlRR);
+            } else if (carIndex === 1) {
+                const pBase = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.5, 5.8), paintMat);
+                pBase.position.set(0, 0.7 + visualOffsetY, 0); pBase.castShadow = true; group.add(pBase);
+                const pCab = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.7, 2.0), glassMat);
+                pCab.position.set(0, 1.3 + visualOffsetY, 0.5); pCab.castShadow = true; group.add(pCab);
+                const lightBarGeo = new THREE.BoxGeometry(1.6, 0.15, 0.25);
+                const lightBarMat = new THREE.MeshStandardMaterial({ color: 0xffcc00, emissive: 0xffaa00, emissiveIntensity: 2 });
+                const lightBar = new THREE.Mesh(lightBarGeo, lightBarMat);
+                lightBar.position.set(0, 1.7 + visualOffsetY, 0.5); group.add(lightBar);
+                const pBedL = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.4, 2.0), paintMat);
+                pBedL.position.set(0.9, 1.15 + visualOffsetY, -1.9); group.add(pBedL);
+                const pBedR = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.4, 2.0), paintMat);
+                pBedR.position.set(-0.9, 1.15 + visualOffsetY, -1.9); group.add(pBedR);
+                const pRollBar = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.9), chromeMat);
+                pRollBar.rotation.z = Math.PI/2; pRollBar.position.set(0, 1.7 + visualOffsetY, -0.6); group.add(pRollBar);
+                const pBumper = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.3, 0.3), blackMat);
+                pBumper.position.set(0, 0.6 + visualOffsetY, 2.9); group.add(pBumper);
+                const hlLeft = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.2, 0.15), hlMat);
+                hlLeft.position.set(0.8, 0.8 + visualOffsetY, 2.85); group.add(hlLeft);
+                const hlRight = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.2, 0.15), hlMat);
+                hlRight.position.set(-0.8, 0.8 + visualOffsetY, 2.85); group.add(hlRight);
+                const tlBL = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.3, 0.1), brakeMatL); tlBL.position.set(0.9, 0.95 + visualOffsetY, -2.91); group.add(tlBL);
+                const tlBR = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.3, 0.1), brakeMatR); tlBR.position.set(-0.9, 0.95 + visualOffsetY, -2.91); group.add(tlBR);
+                const tlRL = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.1, 0.1), revMatL); tlRL.position.set(0.9, 0.75 + visualOffsetY, -2.91); group.add(tlRL);
+                const tlRR = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.1, 0.1), revMatR); tlRR.position.set(-0.9, 0.75 + visualOffsetY, -2.91); group.add(tlRR);
+            } else if (carIndex === 2) {
+                const vBase = new THREE.Mesh(new THREE.BoxGeometry(2.0, 1.4, 5.0), paintMat);
+                vBase.position.set(0, 1.1 + visualOffsetY, -0.1); vBase.castShadow = true; group.add(vBase);
+                const vNose = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.6, 0.8), paintMat);
+                vNose.position.set(0, 0.7 + visualOffsetY, 2.8); vNose.castShadow = true; group.add(vNose);
+                const vWin = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.62, 4.0), glassMat);
+                vWin.position.set(0, 1.52 + visualOffsetY, -0.2); group.add(vWin);
+                const vShield = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.8, 0.1), glassMat);
+                vShield.position.set(0, 1.5 + visualOffsetY, 2.45); vShield.rotation.x = -Math.PI/6; group.add(vShield);
+                const vSpoiler = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.1, 0.6), blackMat);
+                vSpoiler.position.set(0, 2.1 + visualOffsetY, -2.5); vSpoiler.rotation.x = Math.PI/8; group.add(vSpoiler);
+                const wbGeo = new THREE.BoxGeometry(2.4, 0.6, 1.4);
+                const wb_front = new THREE.Mesh(wbGeo, paintMat); wb_front.position.set(0, 0.6 + visualOffsetY, 1.6); group.add(wb_front);
+                const wb_rear = new THREE.Mesh(wbGeo, paintMat); wb_rear.position.set(0, 0.6 + visualOffsetY, -1.5); group.add(wb_rear);
+                const vSkirt = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.3, 2.0), blackMat);
+                vSkirt.position.set(0, 0.4 + visualOffsetY, 0); group.add(vSkirt);
+                const vSplitter = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.1, 1.0), blackMat);
+                vSplitter.position.set(0, 0.3 + visualOffsetY, 2.8); group.add(vSplitter);
+                const markerGeo = new THREE.BoxGeometry(0.05, 0.1, 0.2);
+                const markerMat = new THREE.MeshStandardMaterial({ color: 0xffaa00, emissive: 0xffaa00, emissiveIntensity: 1.5 });
+                [-1.8, 0, 1.8].forEach(zOff => {
+                    let m1 = new THREE.Mesh(markerGeo, markerMat); m1.position.set(1.05, 0.6 + visualOffsetY, zOff); group.add(m1);
+                    let m2 = new THREE.Mesh(markerGeo, markerMat); m2.position.set(-1.05, 0.6 + visualOffsetY, zOff); group.add(m2);
+                });
+                const hlLeft = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.2, 0.15), hlMat);
+                hlLeft.position.set(0.8, 0.8 + visualOffsetY, 3.2); group.add(hlLeft);
+                const hlRight = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.2, 0.15), hlMat);
+                hlRight.position.set(-0.8, 0.8 + visualOffsetY, 3.2); group.add(hlRight);
+                const tlBL = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.4, 0.1), brakeMatL); tlBL.position.set(0.85, 0.75 + visualOffsetY, -2.61); group.add(tlBL);
+                const tlBR = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.4, 0.1), brakeMatR); tlBR.position.set(-0.85, 0.75 + visualOffsetY, -2.61); group.add(tlBR);
+                const tlRL = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.1, 0.1), revMatL); tlRL.position.set(0.85, 0.5 + visualOffsetY, -2.61); group.add(tlRL);
+                const tlRR = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.1, 0.1), revMatR); tlRR.position.set(-0.85, 0.5 + visualOffsetY, -2.61); group.add(tlRR);
+            }
+
+            // Exhausts & Flames (shared)
+            const exhaustGeo = new THREE.CylinderGeometry(0.12, 0.12, 0.3, 12); exhaustGeo.rotateX(Math.PI/2);
+            const exL = new THREE.Mesh(exhaustGeo, chromeMat); exL.position.set(config.exX, 0.45 + visualOffsetY, config.exZ + 0.1); group.add(exL);
+            const exR = new THREE.Mesh(exhaustGeo, chromeMat); exR.position.set(-config.exX, 0.45 + visualOffsetY, config.exZ + 0.1); group.add(exR);
+
+            const flameGeo = new THREE.ConeGeometry(0.15, 0.8, 8);
+            flameGeo.translate(0, 0.4, 0);
+            flameGeo.rotateX(-Math.PI/2);
+            const flameMat = new THREE.MeshBasicMaterial({ color: 0xff6600, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false });
+            let flameL = new THREE.Mesh(flameGeo, flameMat.clone());
+            flameL.position.set(config.exX, 0.45 + visualOffsetY, config.exZ);
+            group.add(flameL);
+            let flameR = new THREE.Mesh(flameGeo, flameMat.clone());
+            flameR.position.set(-config.exX, 0.45 + visualOffsetY, config.exZ);
+            group.add(flameR);
+            flameL.visible = false; flameR.visible = false;
+
+            return {
+                group: group,
+                flames: [flameL, flameR],
+                lightMats: { brake: [brakeMatL, brakeMatR], reverse: [revMatL, revMatR] }
+            };
+        }
+
         function createCar(wheelMat) {
             let config = carConfigs[currentCarIndex];
 
@@ -1699,188 +1832,19 @@
 
             vehicle.addToWorld(world);
 
-            carVisuals = new THREE.Group();
-            const paintMat = new THREE.MeshStandardMaterial({ color: config.color, metalness: 0.7, roughness: 0.2 }); 
-            const blackMat = new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.9 });
-            const chromeMat = new THREE.MeshStandardMaterial({ color: 0xeeeeee, metalness: 0.9, roughness: 0.1 });
-            const glassMat = new THREE.MeshStandardMaterial({ color: 0x050505, metalness: 0.9, roughness: 0.1, transparent: true, opacity: 0.85 });
-            
-            // Dynamic Light Materials
-            const brakeMatL = new THREE.MeshStandardMaterial({ color: 0xff0000, emissive: 0x770000 });
-            const brakeMatR = new THREE.MeshStandardMaterial({ color: 0xff0000, emissive: 0x770000 });
-            const revMatL = new THREE.MeshStandardMaterial({ color: 0xdddddd, emissive: 0x000000 });
-            const revMatR = new THREE.MeshStandardMaterial({ color: 0xdddddd, emissive: 0x000000 });
-            window.carLightMats = { brake: [brakeMatL, brakeMatR], reverse: [revMatL, revMatR] };
-
-            const hlMat = new THREE.MeshBasicMaterial({ color: 0xffffff }); 
-
-            const visualOffsetY = -0.5;
-
-            // === Car Visuals ===
-            if (currentCarIndex === 0) {
-                // MUSCLE CAR
-                const baseMesh = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.5, 5.4), paintMat);
-                baseMesh.position.set(0, 0.6 + visualOffsetY, 0); baseMesh.castShadow = true; carVisuals.add(baseMesh);
-                
-                const cabinMesh = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.4, 2.2), glassMat);
-                cabinMesh.position.set(0, 1.05 + visualOffsetY, -0.5); cabinMesh.castShadow = true; carVisuals.add(cabinMesh);
-                
-                const fGeo = new THREE.BoxGeometry(0.45, 0.5, 1.2);
-                const f_fl = new THREE.Mesh(fGeo, paintMat); f_fl.position.set(1.0, 0.55+visualOffsetY, 1.6); carVisuals.add(f_fl);
-                const f_fr = new THREE.Mesh(fGeo, paintMat); f_fr.position.set(-1.0, 0.55+visualOffsetY, 1.6); carVisuals.add(f_fr);
-                const f_rl = new THREE.Mesh(fGeo, paintMat); f_rl.position.set(1.0, 0.55+visualOffsetY, -1.6); carVisuals.add(f_rl);
-                const f_rr = new THREE.Mesh(fGeo, paintMat); f_rr.position.set(-1.0, 0.55+visualOffsetY, -1.6); carVisuals.add(f_rr);
-
-                const skirt = new THREE.BoxGeometry(0.15, 0.2, 2.0);
-                const s_l = new THREE.Mesh(skirt, blackMat); s_l.position.set(1.0, 0.45+visualOffsetY, 0); carVisuals.add(s_l);
-                const s_r = new THREE.Mesh(skirt, blackMat); s_r.position.set(-1.0, 0.45+visualOffsetY, 0); carVisuals.add(s_r);
-
-                const splitter = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.05, 0.4), blackMat);
-                splitter.position.set(0, 0.35 + visualOffsetY, 2.7); carVisuals.add(splitter);
-                const grilleMesh = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.3, 0.1), blackMat);
-                grilleMesh.position.set(0, 0.6 + visualOffsetY, 2.71); carVisuals.add(grilleMesh);
-
-                const ducktail = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.15, 0.3), blackMat);
-                ducktail.position.set(0, 0.9 + visualOffsetY, -2.6); ducktail.rotation.x = Math.PI / 8; carVisuals.add(ducktail);
-                
-                const blowerMesh = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.3, 0.8), chromeMat);
-                blowerMesh.position.set(0, 0.95 + visualOffsetY, 1.4); blowerMesh.castShadow = true; carVisuals.add(blowerMesh);
-
-                const hlLeft = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.15, 0.15), hlMat);
-                hlLeft.position.set(0.75, 0.6 + visualOffsetY, 2.72); carVisuals.add(hlLeft);
-                const hlRight = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.15, 0.15), hlMat);
-                hlRight.position.set(-0.75, 0.6 + visualOffsetY, 2.72); carVisuals.add(hlRight);
-                
-                // Active Lights
-                const tlBL = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.15, 0.1), brakeMatL); tlBL.position.set(0.65, 0.6 + visualOffsetY, -2.71); carVisuals.add(tlBL);
-                const tlBR = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.15, 0.1), brakeMatR); tlBR.position.set(-0.65, 0.6 + visualOffsetY, -2.71); carVisuals.add(tlBR);
-                const tlRL = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.15, 0.1), revMatL); tlRL.position.set(0.25, 0.6 + visualOffsetY, -2.71); carVisuals.add(tlRL);
-                const tlRR = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.15, 0.1), revMatR); tlRR.position.set(-0.25, 0.6 + visualOffsetY, -2.71); carVisuals.add(tlRR);
-            } 
-            else if (currentCarIndex === 1) {
-                // PICKUP TRUCK
-                const pBase = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.5, 5.8), paintMat);
-                pBase.position.set(0, 0.7 + visualOffsetY, 0); pBase.castShadow = true; carVisuals.add(pBase);
-                
-                const pCab = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.7, 2.0), glassMat);
-                pCab.position.set(0, 1.3 + visualOffsetY, 0.5); pCab.castShadow = true; carVisuals.add(pCab);
-                
-                // Add Yellow Light Bar
-                const lightBarGeo = new THREE.BoxGeometry(1.6, 0.15, 0.25);
-                const lightBarMat = new THREE.MeshStandardMaterial({ color: 0xffcc00, emissive: 0xffaa00, emissiveIntensity: 2 });
-                const lightBar = new THREE.Mesh(lightBarGeo, lightBarMat);
-                lightBar.position.set(0, 1.7 + visualOffsetY, 0.5); 
-                carVisuals.add(lightBar);
-
-                const pBedL = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.4, 2.0), paintMat);
-                pBedL.position.set(0.9, 1.15 + visualOffsetY, -1.9); carVisuals.add(pBedL);
-                const pBedR = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.4, 2.0), paintMat);
-                pBedR.position.set(-0.9, 1.15 + visualOffsetY, -1.9); carVisuals.add(pBedR);
-
-                const pRollBar = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.9), chromeMat);
-                pRollBar.rotation.z = Math.PI/2; pRollBar.position.set(0, 1.7 + visualOffsetY, -0.6); carVisuals.add(pRollBar);
-
-                const pBumper = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.3, 0.3), blackMat);
-                pBumper.position.set(0, 0.6 + visualOffsetY, 2.9); carVisuals.add(pBumper);
-                
-                const hlLeft = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.2, 0.15), hlMat);
-                hlLeft.position.set(0.8, 0.8 + visualOffsetY, 2.85); carVisuals.add(hlLeft);
-                const hlRight = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.2, 0.15), hlMat);
-                hlRight.position.set(-0.8, 0.8 + visualOffsetY, 2.85); carVisuals.add(hlRight);
-                
-                // Active Lights
-                const tlBL = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.3, 0.1), brakeMatL); tlBL.position.set(0.9, 0.95 + visualOffsetY, -2.91); carVisuals.add(tlBL);
-                const tlBR = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.3, 0.1), brakeMatR); tlBR.position.set(-0.9, 0.95 + visualOffsetY, -2.91); carVisuals.add(tlBR);
-                const tlRL = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.1, 0.1), revMatL); tlRL.position.set(0.9, 0.75 + visualOffsetY, -2.91); carVisuals.add(tlRL);
-                const tlRR = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.1, 0.1), revMatR); tlRR.position.set(-0.9, 0.75 + visualOffsetY, -2.91); carVisuals.add(tlRR);
-            }
-            else if (currentCarIndex === 2) {
-                // VAN - Widebody
-                const vBase = new THREE.Mesh(new THREE.BoxGeometry(2.0, 1.4, 5.0), paintMat);
-                vBase.position.set(0, 1.1 + visualOffsetY, -0.1); vBase.castShadow = true; carVisuals.add(vBase);
-
-                const vNose = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.6, 0.8), paintMat);
-                vNose.position.set(0, 0.7 + visualOffsetY, 2.8); vNose.castShadow = true; carVisuals.add(vNose);
-
-                const vWin = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.62, 4.0), glassMat);
-                vWin.position.set(0, 1.52 + visualOffsetY, -0.2); carVisuals.add(vWin);
-
-                const vShield = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.8, 0.1), glassMat);
-                vShield.position.set(0, 1.5 + visualOffsetY, 2.45); vShield.rotation.x = -Math.PI/6; carVisuals.add(vShield);
-
-                const vSpoiler = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.1, 0.6), blackMat);
-                vSpoiler.position.set(0, 2.1 + visualOffsetY, -2.5); vSpoiler.rotation.x = Math.PI/8; carVisuals.add(vSpoiler);
-                
-                const wbGeo = new THREE.BoxGeometry(2.4, 0.6, 1.4);
-                const wb_front = new THREE.Mesh(wbGeo, paintMat); wb_front.position.set(0, 0.6 + visualOffsetY, 1.6); carVisuals.add(wb_front);
-                const wb_rear = new THREE.Mesh(wbGeo, paintMat); wb_rear.position.set(0, 0.6 + visualOffsetY, -1.5); carVisuals.add(wb_rear);
-                
-                const vSkirt = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.3, 2.0), blackMat);
-                vSkirt.position.set(0, 0.4 + visualOffsetY, 0); carVisuals.add(vSkirt);
-
-                const vSplitter = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.1, 1.0), blackMat);
-                vSplitter.position.set(0, 0.3 + visualOffsetY, 2.8); carVisuals.add(vSplitter);
-
-                // Add Side Marker Lights
-                const markerGeo = new THREE.BoxGeometry(0.05, 0.1, 0.2);
-                const markerMat = new THREE.MeshStandardMaterial({ color: 0xffaa00, emissive: 0xffaa00, emissiveIntensity: 1.5 });
-                [-1.8, 0, 1.8].forEach(zOff => {
-                    let m1 = new THREE.Mesh(markerGeo, markerMat); m1.position.set(1.05, 0.6 + visualOffsetY, zOff); carVisuals.add(m1);
-                    let m2 = new THREE.Mesh(markerGeo, markerMat); m2.position.set(-1.05, 0.6 + visualOffsetY, zOff); carVisuals.add(m2);
-                });
-
-                const hlLeft = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.2, 0.15), hlMat);
-                hlLeft.position.set(0.8, 0.8 + visualOffsetY, 3.2); carVisuals.add(hlLeft);
-                const hlRight = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.2, 0.15), hlMat);
-                hlRight.position.set(-0.8, 0.8 + visualOffsetY, 3.2); carVisuals.add(hlRight);
-                
-                // Active Lights
-                const tlBL = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.4, 0.1), brakeMatL); tlBL.position.set(0.85, 0.75 + visualOffsetY, -2.61); carVisuals.add(tlBL);
-                const tlBR = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.4, 0.1), brakeMatR); tlBR.position.set(-0.85, 0.75 + visualOffsetY, -2.61); carVisuals.add(tlBR);
-                const tlRL = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.1, 0.1), revMatL); tlRL.position.set(0.85, 0.5 + visualOffsetY, -2.61); carVisuals.add(tlRL);
-                const tlRR = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.1, 0.1), revMatR); tlRR.position.set(-0.85, 0.5 + visualOffsetY, -2.61); carVisuals.add(tlRR);
-            }
-
-            // Headlights
-            const createSpotLight = (x, z) => {
-                const spot = new THREE.SpotLight(0xffffee, 3, 100, Math.PI/4, 0.5, 1);
-                spot.position.set(x, 0.6 + visualOffsetY, z);
-                spot.target.position.set(x, 0, 10); 
-                scene.add(spot);
-                scene.add(spot.target);
-                return spot;
-            };
-            let zLight = currentCarIndex === 1 ? 3.0 : (currentCarIndex === 2 ? 3.3 : 2.8);
-            spotlights.push(createSpotLight(0.75, zLight));
-            spotlights.push(createSpotLight(-0.75, zLight));
-
-            // Exhausts & Flames
-            const exhaustGeo = new THREE.CylinderGeometry(0.12, 0.12, 0.3, 12); exhaustGeo.rotateX(Math.PI/2);
-            const exL = new THREE.Mesh(exhaustGeo, chromeMat); exL.position.set(config.exX, 0.45 + visualOffsetY, config.exZ + 0.1); carVisuals.add(exL);
-            const exR = new THREE.Mesh(exhaustGeo, chromeMat); exR.position.set(-config.exX, 0.45 + visualOffsetY, config.exZ + 0.1); carVisuals.add(exR);
-
-            const flameGeo = new THREE.ConeGeometry(0.15, 0.8, 8);
-            flameGeo.translate(0, 0.4, 0); 
-            flameGeo.rotateX(-Math.PI/2); 
-            const flameMat = new THREE.MeshBasicMaterial({ color: 0xff6600, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false });
-            
-            let flameL = new THREE.Mesh(flameGeo, flameMat.clone());
-            flameL.position.set(config.exX, 0.45 + visualOffsetY, config.exZ); 
-            carVisuals.add(flameL);
-            
-            let flameR = new THREE.Mesh(flameGeo, flameMat.clone());
-            flameR.position.set(-config.exX, 0.45 + visualOffsetY, config.exZ);
-            carVisuals.add(flameR);
-            
-            window.flames = [flameL, flameR];
-            window.flames.forEach(f => f.visible = false);
+            const carVisResult = buildCarVisualGroup(currentCarIndex);
+            carVisuals = carVisResult.group;
+            window.flames = carVisResult.flames;
+            window.carLightMats = carVisResult.lightMats;
 
             scene.add(carVisuals);
 
+            // Wheels (local car uses RaycastVehicle for physics-based positioning)
+            const chromeMat = new THREE.MeshStandardMaterial({ color: 0xeeeeee, metalness: 0.9, roughness: 0.1 });
             const tireGeo = new THREE.CylinderGeometry(config.wRadius, config.wRadius, 0.45, 24); tireGeo.rotateZ(Math.PI / 2);
             const tireMat = new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.9 });
             const rimGeo = new THREE.CylinderGeometry(config.wRadius * 0.65, config.wRadius * 0.65, 0.47, 16); rimGeo.rotateZ(Math.PI / 2);
-            
+
             for (let i = 0; i < 4; i++) {
                 const group = new THREE.Group();
                 const tire = new THREE.Mesh(tireGeo, tireMat); const rim = new THREE.Mesh(rimGeo, chromeMat);
@@ -2813,73 +2777,18 @@
         // === Create car visual for remote players (with physics body for collision) ===
         function mpCreateRemoteCarVisual(carIndex) {
             const config = carConfigs[carIndex];
-            const group = new THREE.Group();
 
-            // Body subgroup (can tilt for roll/pitch)
-            const bodyGroup = new THREE.Group();
-            group.add(bodyGroup);
+            // *** Use the SAME shared visual builder as the local car ***
+            const visResult = buildCarVisualGroup(carIndex);
+            const group = visResult.group;
+            const flames = visResult.flames;
+            const brakeMats = visResult.lightMats.brake;
 
-            const paintMat = new THREE.MeshStandardMaterial({ color: config.color, metalness: 0.7, roughness: 0.2 });
-            const blackMat = new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.9 });
-            const chromeMat = new THREE.MeshStandardMaterial({ color: 0xeeeeee, metalness: 0.9, roughness: 0.1 });
-            const glassMat = new THREE.MeshStandardMaterial({ color: 0x050505, metalness: 0.9, roughness: 0.1, transparent: true, opacity: 0.85 });
-            const hlMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
-            const brakeMatL = new THREE.MeshStandardMaterial({ color: 0xff0000, emissive: 0x770000 });
-            const brakeMatR = new THREE.MeshStandardMaterial({ color: 0xff0000, emissive: 0x770000 });
-
-            const visualOffsetY = -0.5;
-
-            // === Car body visuals (matching local car) ===
-            if (carIndex === 0) {
-                const baseMesh = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.5, 5.4), paintMat);
-                baseMesh.position.set(0, 0.6 + visualOffsetY, 0); baseMesh.castShadow = true; bodyGroup.add(baseMesh);
-                const cabinMesh = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.4, 2.2), glassMat);
-                cabinMesh.position.set(0, 1.05 + visualOffsetY, -0.5); cabinMesh.castShadow = true; bodyGroup.add(cabinMesh);
-                const fGeo = new THREE.BoxGeometry(0.45, 0.5, 1.2);
-                [[1.0,1.6],[-1.0,1.6],[1.0,-1.6],[-1.0,-1.6]].forEach(pos => {
-                    const f = new THREE.Mesh(fGeo, paintMat); f.position.set(pos[0], 0.55+visualOffsetY, pos[1]); bodyGroup.add(f);
-                });
-                const splitter = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.05, 0.4), blackMat);
-                splitter.position.set(0, 0.35 + visualOffsetY, 2.7); bodyGroup.add(splitter);
-                const blowerMesh = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.3, 0.8), chromeMat);
-                blowerMesh.position.set(0, 0.95 + visualOffsetY, 1.4); bodyGroup.add(blowerMesh);
-                const hl1 = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.15, 0.15), hlMat); hl1.position.set(0.75, 0.6+visualOffsetY, 2.72); bodyGroup.add(hl1);
-                const hl2 = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.15, 0.15), hlMat); hl2.position.set(-0.75, 0.6+visualOffsetY, 2.72); bodyGroup.add(hl2);
-                const tlBL = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.15, 0.1), brakeMatL); tlBL.position.set(0.65, 0.6+visualOffsetY, -2.71); bodyGroup.add(tlBL);
-                const tlBR = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.15, 0.1), brakeMatR); tlBR.position.set(-0.65, 0.6+visualOffsetY, -2.71); bodyGroup.add(tlBR);
-            } else if (carIndex === 1) {
-                const pBase = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.5, 5.8), paintMat);
-                pBase.position.set(0, 0.7 + visualOffsetY, 0); pBase.castShadow = true; bodyGroup.add(pBase);
-                const pCab = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.7, 2.0), glassMat);
-                pCab.position.set(0, 1.3 + visualOffsetY, 0.5); pCab.castShadow = true; bodyGroup.add(pCab);
-                const lightBar = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.15, 0.25), new THREE.MeshStandardMaterial({color:0xffcc00, emissive:0xffaa00, emissiveIntensity:2}));
-                lightBar.position.set(0, 1.7+visualOffsetY, 0.5); bodyGroup.add(lightBar);
-                const pBumper = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.3, 0.3), blackMat);
-                pBumper.position.set(0, 0.6+visualOffsetY, 2.9); bodyGroup.add(pBumper);
-                const hl1 = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.2, 0.15), hlMat); hl1.position.set(0.8, 0.8+visualOffsetY, 2.85); bodyGroup.add(hl1);
-                const hl2 = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.2, 0.15), hlMat); hl2.position.set(-0.8, 0.8+visualOffsetY, 2.85); bodyGroup.add(hl2);
-                const tlBL = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.3, 0.1), brakeMatL); tlBL.position.set(0.9, 0.95+visualOffsetY, -2.91); bodyGroup.add(tlBL);
-                const tlBR = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.3, 0.1), brakeMatR); tlBR.position.set(-0.9, 0.95+visualOffsetY, -2.91); bodyGroup.add(tlBR);
-            } else if (carIndex === 2) {
-                const vBase = new THREE.Mesh(new THREE.BoxGeometry(2.0, 1.4, 5.0), paintMat);
-                vBase.position.set(0, 1.1 + visualOffsetY, -0.1); vBase.castShadow = true; bodyGroup.add(vBase);
-                const vNose = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.6, 0.8), paintMat);
-                vNose.position.set(0, 0.7+visualOffsetY, 2.8); vNose.castShadow = true; bodyGroup.add(vNose);
-                const vWin = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.62, 4.0), glassMat);
-                vWin.position.set(0, 1.52+visualOffsetY, -0.2); bodyGroup.add(vWin);
-                const vSpoiler = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.1, 0.6), blackMat);
-                vSpoiler.position.set(0, 2.1+visualOffsetY, -2.5); vSpoiler.rotation.x = Math.PI/8; bodyGroup.add(vSpoiler);
-                const hl1 = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.2, 0.15), hlMat); hl1.position.set(0.8, 0.8+visualOffsetY, 3.2); bodyGroup.add(hl1);
-                const hl2 = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.2, 0.15), hlMat); hl2.position.set(-0.8, 0.8+visualOffsetY, 3.2); bodyGroup.add(hl2);
-                const tlBL = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.4, 0.1), brakeMatL); tlBL.position.set(0.85, 0.75+visualOffsetY, -2.61); bodyGroup.add(tlBL);
-                const tlBR = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.4, 0.1), brakeMatR); tlBR.position.set(-0.85, 0.75+visualOffsetY, -2.61); bodyGroup.add(tlBR);
-            }
-
-            // Headlights
+            // Headlights (attached to group, matching local car)
             const createSpot = (x, z) => {
-                const spot = new THREE.SpotLight(0xffffee, 2, 80, Math.PI/4, 0.5, 1);
-                spot.position.set(x, 0.6 + visualOffsetY, z);
-                spot.target.position.set(x, 0, 10);
+                const spot = new THREE.SpotLight(0xffffee, 3, 100, Math.PI/4, 0.5, 1);
+                spot.position.set(x, 0.1, z);
+                spot.target.position.set(x, -0.5, 10);
                 group.add(spot);
                 group.add(spot.target);
                 return spot;
@@ -2888,34 +2797,20 @@
             createSpot(0.75, zLight);
             createSpot(-0.75, zLight);
 
-            // Exhaust pipes
-            const exhaustGeo = new THREE.CylinderGeometry(0.12, 0.12, 0.3, 12); exhaustGeo.rotateX(Math.PI/2);
-            const exL = new THREE.Mesh(exhaustGeo, chromeMat); exL.position.set(config.exX, 0.45 + visualOffsetY, config.exZ + 0.1); bodyGroup.add(exL);
-            const exR = new THREE.Mesh(exhaustGeo, chromeMat); exR.position.set(-config.exX, 0.45 + visualOffsetY, config.exZ + 0.1); bodyGroup.add(exR);
-
-            // Exhaust flames
-            const flameGeo = new THREE.ConeGeometry(0.15, 0.8, 8);
-            flameGeo.translate(0, 0.4, 0); flameGeo.rotateX(-Math.PI/2);
-            const flameMat = new THREE.MeshBasicMaterial({ color: 0xff6600, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false });
-            let flameL = new THREE.Mesh(flameGeo, flameMat.clone());
-            flameL.position.set(config.exX, 0.45 + visualOffsetY, config.exZ);
-            bodyGroup.add(flameL);
-            let flameR = new THREE.Mesh(flameGeo, flameMat.clone());
-            flameR.position.set(-config.exX, 0.45 + visualOffsetY, config.exZ);
-            bodyGroup.add(flameR);
-            flameL.visible = false; flameR.visible = false;
-
-            // Wheels (properly positioned, can steer and spin)
+            // === Wheels with suspension simulation ===
+            // Each wheel is a separate group that will be raycasted to ground each frame
             const wheelMeshes = [];
+            const chromeMat = new THREE.MeshStandardMaterial({ color: 0xeeeeee, metalness: 0.9, roughness: 0.1 });
             const tireGeo = new THREE.CylinderGeometry(config.wRadius, config.wRadius, 0.45, 24); tireGeo.rotateZ(Math.PI / 2);
             const tireMat = new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.9 });
             const rimGeo = new THREE.CylinderGeometry(config.wRadius * 0.65, config.wRadius * 0.65, 0.47, 16); rimGeo.rotateZ(Math.PI / 2);
 
+            // Wheel connection points (relative to group origin = chassis physics center)
             const wheelPositions = [
-                [config.wX, config.wY, config.wZFront],
-                [-config.wX, config.wY, config.wZFront],
-                [config.wX, config.wY, config.wZBack],
-                [-config.wX, config.wY, config.wZBack]
+                [config.wX, config.wY, config.wZFront],   // 0: front-left
+                [-config.wX, config.wY, config.wZFront],  // 1: front-right
+                [config.wX, config.wY, config.wZBack],    // 2: rear-left
+                [-config.wX, config.wY, config.wZBack]     // 3: rear-right
             ];
             wheelPositions.forEach((pos, i) => {
                 const wg = new THREE.Group();
@@ -2930,28 +2825,25 @@
             scene.add(group);
 
             // === Create CANNON physics body for collision ===
-            // Use the SAME shape as the local car from carConfigs to prevent clipping
             let physicsBody = null;
             if (typeof world !== 'undefined') {
                 physicsBody = new CANNON.Body({
-                    mass: 0, // Kinematic - we manually set position
+                    mass: 0,
                     type: CANNON.Body.KINEMATIC,
                     material: chassisMat
                 });
-                // Use the correct shape from car config (matches local car exactly)
                 physicsBody.addShape(new CANNON.Box(config.shape), config.offset);
                 physicsBody.collisionFilterGroup = 1;
                 physicsBody.collisionFilterMask = 1;
                 world.addBody(physicsBody);
 
-                // Collision spark handler
+                // Collision spark + sound handler
                 physicsBody.addEventListener('collide', function(e) {
                     if(!isPlaying || isPaused) return;
                     const otherBody = e.contact.bi === physicsBody ? e.contact.bj : e.contact.bi;
                     if (otherBody === chassisBody) {
                         const relativeVelocity = e.contact.getImpactVelocityAlongNormal();
                         if (Math.abs(relativeVelocity) > 2) {
-                            // Spawn sparks at contact point
                             let worldPoint = new CANNON.Vec3();
                             if (e.contact.bi === physicsBody) {
                                 physicsBody.position.vadd(e.contact.ri, worldPoint);
@@ -2961,20 +2853,37 @@
                             const sparkPos = new THREE.Vector3(worldPoint.x, worldPoint.y, worldPoint.z);
                             const carVel = new THREE.Vector3(chassisBody.velocity.x, chassisBody.velocity.y, chassisBody.velocity.z);
                             const forwardDir = new THREE.Vector3(0, 0, 1).applyQuaternion(carVisuals.quaternion);
-                            const burstCount = Math.min(15, Math.floor(Math.abs(relativeVelocity) * 2));
+                            const burstCount = Math.min(20, Math.floor(Math.abs(relativeVelocity) * 2.5));
                             for (let i = 0; i < burstCount; i++) {
                                 spawnSparks(sparkPos, forwardDir, carVel);
                             }
-                            // Play crash sound
-                            if (Math.abs(relativeVelocity) > 5) {
-                                playCrashSound(Math.abs(relativeVelocity));
+                            // Play crash sound with 3D distance attenuation
+                            if (Math.abs(relativeVelocity) > 3) {
+                                mpPlaySoundAtDistance('crash', group.position, Math.abs(relativeVelocity));
                             }
                         }
                     }
                 });
             }
 
-            return { mesh: group, bodyGroup: bodyGroup, wheelMeshes: wheelMeshes, flames: [flameL, flameR], brakeMats: [brakeMatL, brakeMatR], physicsBody: physicsBody };
+            // Raycaster for suspension (reused each frame)
+            const suspensionRaycaster = new THREE.Raycaster();
+            const suspensionRestLength = config.wRest || 0.65;
+            const maxSuspensionTravel = 0.4;
+
+            return {
+                mesh: group,
+                bodyGroup: group, // bodyGroup IS the group now (no artificial tilt)
+                wheelMeshes: wheelMeshes,
+                flames: flames,
+                brakeMats: brakeMats,
+                physicsBody: physicsBody,
+                wheelPositions: wheelPositions,
+                suspensionRaycaster: suspensionRaycaster,
+                suspensionRestLength: suspensionRestLength,
+                maxSuspensionTravel: maxSuspensionTravel,
+                wRadius: config.wRadius
+            };
         }
 
         function mpAddOtherPlayer(playerId, playerData) {
@@ -2995,6 +2904,11 @@
                 flames: carObj.flames,
                 brakeMats: carObj.brakeMats,
                 physicsBody: carObj.physicsBody,
+                wheelPositions: carObj.wheelPositions,
+                suspensionRaycaster: carObj.suspensionRaycaster,
+                suspensionRestLength: carObj.suspensionRestLength,
+                maxSuspensionTravel: carObj.maxSuspensionTravel,
+                wRadius: carObj.wRadius,
                 carIndex: playerData.carIndex,
                 name: playerData.name,
                 targetPos: new THREE.Vector3(0, 0, 0),
@@ -3009,11 +2923,12 @@
                 isBraking: false,
                 isAccelerating: false,
                 currentGear: 0,
+                prevGear: 0,
                 backfireTimer: 0,
+                prevBackfireTimer: 0,
                 wheelSpinAngle: 0,
-                bodyRoll: 0,
-                bodyPitch: 0,
-                smokeTimer: 0
+                smokeTimer: 0,
+                driftSoundGain: null // 3D audio gain node for drift sound
             });
             console.log('[MP] Added player:', playerData.name, 'car:', playerData.carIndex);
         }
@@ -3033,8 +2948,22 @@
             player.isDrifting = state.isDrifting || false;
             player.isBraking = state.isBraking || false;
             player.isAccelerating = state.isAccelerating || false;
-            player.currentGear = state.currentGear || 0;
-            player.backfireTimer = state.backfireTimer || 0;
+
+            // Detect gear change → play shift sound with 3D attenuation
+            const newGear = state.currentGear || 0;
+            if (newGear !== player.prevGear && player.prevGear !== 0) {
+                mpPlaySoundAtDistance('shift', player.mesh.position);
+            }
+            player.prevGear = newGear;
+            player.currentGear = newGear;
+
+            // Detect backfire start → play backfire sound with 3D attenuation
+            const newBf = state.backfireTimer || 0;
+            if (newBf > 0 && player.prevBackfireTimer === 0) {
+                mpPlaySoundAtDistance('backfire', player.mesh.position);
+            }
+            player.prevBackfireTimer = newBf;
+            player.backfireTimer = newBf;
 
             if (state.velocity) {
                 player.velocity.set(state.velocity.x, state.velocity.y, state.velocity.z);
@@ -3075,15 +3004,99 @@
             mpPrevRankings = null;
         }
 
+        // =====================================================
+        // === 3D POSITIONAL AUDIO HELPERS ===
+        // Plays sounds with volume based on distance from local car to remote car
+        // =====================================================
+        function mpGetDistanceToLocalCar(remotePos) {
+            if (!chassisBody) return 999;
+            const dx = remotePos.x - chassisBody.position.x;
+            const dy = remotePos.y - chassisBody.position.y;
+            const dz = remotePos.z - chassisBody.position.z;
+            return Math.sqrt(dx*dx + dy*dy + dz*dz);
+        }
+
+        function mpPlaySoundAtDistance(soundType, remotePos, intensity = 1) {
+            if (!isAudioReady) return;
+            const dist = mpGetDistanceToLocalCar(remotePos);
+            // Sound barely audible beyond 80m, full volume within 10m
+            const volume = Math.max(0, Math.min(1, (80 - dist) / 70)) * intensity;
+            if (volume < 0.05) return;
+
+            // Create a temporary gain node for distance attenuation
+            const distGain = audioCtx.createGain();
+            distGain.gain.value = volume;
+            distGain.connect(sfxGainNode);
+
+            if (soundType === 'crash') {
+                const crashSource = audioCtx.createBufferSource();
+                crashSource.buffer = noiseBuffer;
+                const filter = audioCtx.createBiquadFilter();
+                filter.type = 'lowpass';
+                filter.frequency.value = 300 + Math.random() * 200;
+                const gain = audioCtx.createGain();
+                gain.gain.setValueAtTime(0.6, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+                crashSource.connect(filter).connect(gain).connect(distGain);
+                crashSource.start();
+                crashSource.stop(audioCtx.currentTime + 0.3);
+            } else if (soundType === 'shift') {
+                const conf = carConfigs[0].shiftProfile;
+                const ka = audioCtx.createBufferSource();
+                ka.buffer = noiseBuffer;
+                const kaFilter = audioCtx.createBiquadFilter();
+                kaFilter.type = 'bandpass';
+                kaFilter.frequency.value = conf.kaFreq;
+                kaFilter.Q.value = 5;
+                const kaGain = audioCtx.createGain();
+                kaGain.gain.setValueAtTime(0.4, audioCtx.currentTime);
+                kaGain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.05);
+                ka.connect(kaFilter).connect(kaGain).connect(distGain);
+                ka.start();
+            } else if (soundType === 'backfire') {
+                const osc = audioCtx.createOscillator();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(120, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(10, audioCtx.currentTime + 0.15);
+                const gain = audioCtx.createGain();
+                gain.gain.setValueAtTime(0.6, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.15);
+                osc.connect(gain).connect(distGain);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.15);
+            }
+        }
+
+        // Update drift sound gain for all remote players based on distance
+        function mpUpdateRemoteDriftAudio() {
+            if (!isAudioReady || !driftGain) return;
+            let totalRemoteDriftGain = 0;
+            mpPlayers.forEach((player) => {
+                if (player.isDrifting && player.speedKmh > 15) {
+                    const dist = mpGetDistanceToLocalCar(player.mesh.position);
+                    // Drift screech audible up to 50m
+                    const vol = Math.max(0, Math.min(0.4, (50 - dist) / 50 * 0.4));
+                    totalRemoteDriftGain += vol;
+                }
+            });
+            // Combine with local drift sound
+            // (local drift gain is managed in updatePhysics, we add remote on top)
+            // We use a separate approach: boost driftGain if remote cars are drifting nearby
+            // This is handled by directly setting driftGain when local isn't drifting
+            if (!isDrifting && totalRemoteDriftGain > 0) {
+                driftGain.gain.value = Math.min(0.5, totalRemoteDriftGain);
+            } else if (!isDrifting) {
+                driftGain.gain.value = 0;
+            }
+        }
+
         function mpUpdateOtherPlayers() {
-            const dt = 1/60; // Approximate frame time
+            const dt = 1/60;
             mpPlayers.forEach((player, id) => {
                 // Store previous position for velocity calculation
                 player.prevPos.copy(player.mesh.position);
 
-                // Interpolate position and rotation for smooth movement
-                // The received quaternion ALREADY includes natural body lean from physics,
-                // so we just copy it directly like the local car does — NO artificial tilt.
+                // Interpolate position and rotation (matching local car exactly)
                 player.mesh.position.lerp(player.targetPos, 0.3);
                 player.mesh.quaternion.slerp(player.targetQuat, 0.3);
 
@@ -3097,34 +3110,63 @@
                     player.physicsBody.quaternion.copy(player.mesh.quaternion);
                 }
 
-                // === Wheel steering and spinning ===
-                // Match local car behavior: front wheels steer, all wheels spin
+                // === Suspension: raycast each wheel to ground ===
+                if (player.wheelMeshes && player.wheelPositions && player.suspensionRaycaster) {
+                    const downDir = new THREE.Vector3(0, -1, 0);
+                    for (let i = 0; i < 4; i++) {
+                        // Get world position of wheel connection point
+                        const localPos = new THREE.Vector3(
+                            player.wheelPositions[i][0],
+                            player.wheelPositions[i][1],
+                            player.wheelPositions[i][2]
+                        );
+                        const worldConnPos = localPos.clone().applyMatrix4(player.mesh.matrixWorld);
+
+                        // Raycast downward from connection point
+                        player.suspensionRaycaster.set(worldConnPos, downDir);
+                        player.suspensionRaycaster.far = player.suspensionRestLength + player.maxSuspensionTravel + 1;
+                        const intersects = player.suspensionRaycaster.intersectObjects(scene.children, true);
+
+                        let wheelY = player.wheelPositions[i][1] - player.suspensionRestLength;
+                        if (intersects.length > 0) {
+                            const hitDist = intersects[0].distance;
+                            // Wheel sits at hit point, but not lower than rest length + max travel
+                            const suspensionCompression = Math.max(0, player.suspensionRestLength + player.maxSuspensionTravel - hitDist);
+                            wheelY = player.wheelPositions[i][1] - (player.suspensionRestLength + player.maxSuspensionTravel - suspensionCompression);
+                        }
+                        player.wheelMeshes[i].position.y = wheelY;
+                    }
+                }
+
+                // === Wheel steering and spinning (matching local car) ===
                 if (player.wheelMeshes && player.wheelMeshes.length >= 4) {
                     const steer = player.currentSteer || 0;
                     // Front wheels steer (index 0,1)
                     player.wheelMeshes[0].rotation.y = steer;
                     player.wheelMeshes[1].rotation.y = steer;
-                    // All wheels spin based on speed (rotation around X axis)
+                    // All wheels spin based on speed
                     player.wheelSpinAngle += speed * 0.04;
                     for (let i = 0; i < 4; i++) {
                         player.wheelMeshes[i].rotation.x = player.wheelSpinAngle;
                     }
                 }
 
-                // === Brake lights ===
+                // === Brake lights (matching local car) ===
                 if (player.brakeMats) {
                     const emissiveIntensity = player.isBraking ? 0xff3333 : 0x770000;
                     player.brakeMats[0].emissive.setHex(emissiveIntensity);
                     player.brakeMats[1].emissive.setHex(emissiveIntensity);
                 }
 
-                // === Exhaust flames (backfire on gear shift) ===
+                // === Exhaust flames: backfire on gear shift (matching local car) ===
                 if (player.flames) {
                     if (player.backfireTimer > 0) {
                         player.backfireTimer--;
                         player.flames.forEach(f => {
                             f.visible = true;
-                            f.scale.set(1 + Math.random() * 0.5, 1 + Math.random() * 0.8, 1);
+                            let fScale = Math.random() * 0.8 + 0.4;
+                            f.scale.set(fScale, fScale, fScale);
+                            f.material.color.setHex(Math.random() > 0.4 ? 0xff4400 : 0x00ccff);
                             f.material.opacity = 0.8 + Math.random() * 0.2;
                         });
                     } else {
@@ -3132,22 +3174,30 @@
                     }
                 }
 
-                // === Drift smoke ===
+                // === Drift smoke (matching local car spawn rate) ===
                 if (player.isDrifting && speed > 5 && player.wheelMeshes.length >= 4) {
-                    player.smokeTimer++;
-                    if (player.smokeTimer >= 3) {
-                        player.smokeTimer = 0;
-                        // Get world position of rear wheels
-                        const rearLeftPos = new THREE.Vector3();
-                        const rearRightPos = new THREE.Vector3();
-                        player.wheelMeshes[2].getWorldPosition(rearLeftPos);
-                        player.wheelMeshes[3].getWorldPosition(rearRightPos);
-                        const vel = player.velocity || actualVel;
-                        spawnSmoke(rearLeftPos, vel, player.speedKmh);
-                        spawnSmoke(rearRightPos, vel, player.speedKmh);
+                    // Same spawn rate as local car (every frame, both rear wheels)
+                    const rearLeftPos = new THREE.Vector3();
+                    const rearRightPos = new THREE.Vector3();
+                    player.wheelMeshes[2].getWorldPosition(rearLeftPos);
+                    player.wheelMeshes[3].getWorldPosition(rearRightPos);
+                    const vel = player.velocity || actualVel;
+                    spawnSmoke(rearLeftPos, vel, player.speedKmh);
+                    spawnSmoke(rearRightPos, vel, player.speedKmh);
+                }
+
+                // === Brake skid smoke (matching local car) ===
+                if (player.isBraking && player.speedKmh > 10) {
+                    for (let w = 0; w < 4; w++) {
+                        const wPos = new THREE.Vector3();
+                        player.wheelMeshes[w].getWorldPosition(wPos);
+                        spawnSmoke(wPos, player.velocity || actualVel, player.speedKmh, true);
                     }
                 }
             });
+
+            // Update 3D drift audio for all remote players
+            mpUpdateRemoteDriftAudio();
         }
 
         function mpUpdateNameTags() {
